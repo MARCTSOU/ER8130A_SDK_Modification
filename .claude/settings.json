@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(Get-ChildItem -Path \"d:\\\\WISE_SDK\\\\wise_sdk_release\\\\app\\\\WISEDemoApp_T2_Meas\\\\src\\\\demo_wmbus\" -Filter \"demo_wmbus.c\" -ErrorAction SilentlyContinue)"
+    ]
+  }
+}

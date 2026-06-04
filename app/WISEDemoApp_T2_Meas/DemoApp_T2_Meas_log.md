@@ -1,0 +1,117 @@
+================================================================================
+DemoApp_T2_Meas Change Log
+Version : v1.0
+Date    : 2026-06-04
+Base    : app/WISEDemoApp/src/demo_wmbus/demo_wmbus.c
+Modified: app/WISEDemoApp_T2_Meas/src/demo_wmbus/demo_wmbus.c
+Author  : Marc
+================================================================================
+
+Purpose
+-------
+此版本 (T2_Meas) 為 WMBus T2 模式量測專用版本，在原始 WISEDemoApp 基礎上加入
+GPIO 訊號量測點、調整時序參數，並新增 _meter_power_saving_proc_T2() 以支援
+Blocking polling 方式的 TX/RX 流程，方便以示波器量測各事件時間點。
+
+================================================================================
+[1] Timing Parameters (demo_wmbus.c)
+================================================================================
+  METER_REPORT_INTERVAL : 8000 ms  →  2000 ms   (加快回報頻率以利量測)
+  METER_RESP_TIMEOUT    : 1000 ms  →   100 ms   (縮短 RX 等待時間)
+  COLLECTOR_ACK_TIME    :    5 ms  →     2 ms
+
+================================================================================
+[2] New Definitions (demo_wmbus.c)
+================================================================================
+  新增 GPIO pin 定義:
+    #define DEMO_GPIO_PIN_1   10
+    #define DEMO_GPIO_PIN_2   11
+    #define DEMO_GPIO_PIN_3    3
+    #define DEMO_GPIO_PIN_4    4
+
+  新增 GIO 功能列舉:
+    typedef enum {
+        GIO_FUN_TX_RX_EN      = 0,
+        GIO_FUN_TX_DATA_START = 2,
+        GIO_FUN_RX_SYNC_WORD  = 6,
+    } GPIO_GIO_FUN;
+
+================================================================================
+[3] New Functions (demo_wmbus.c)
+================================================================================
+
+  [3-1] my_gpio_setup()
+    - 初始化 GPIO PIN_1 ~ PIN_4
+    - PIN_3: GIO function = GIO_FUN_TX_RX_EN   (MODE_PERI_2)
+    - PIN_4: GIO function = GIO_FUN_TX_DATA_START (MODE_PERI_2)
+    - 含 #if 0 保留的 debug bus 設定 (PIN_3 → ANCTL:19, PIN_4 → ANCTL:21)
+    - 在 main() 初始化階段呼叫
+
+  [3-2] my_io_set(uint8_t pin_idx, GPIO_STATUS status)
+    - 封裝 wise_gpio_write()，PIN_2 保護不寫入
+    - 各量測點統一透過此函式操作 GPIO
+
+  [3-3] _meter_power_saving_proc_T2()
+    - T2 模式專用主迴圈，取代原 wise_main_proc() + _setup_wmbus_demo_meter()
+    - 使用 wise_wutmr_* 計時，Blocking polling 等待 TX/RX 完成
+    - GPIO 量測點:
+        PIN_1 HIGH : TX triggered
+        PIN_1 LOW  : TX done / RX timeout / sleep
+        PIN_2 HIGH : RX started (bi-direction mode)
+        PIN_2 LOW  : RX frame received / RX timeout
+    - 以 wise_tick_delay_ms() 取代 wise_system_sleep()
+    - 條件編譯 ENABLE_METER_LOG 控制 log 輸出
+
+================================================================================
+[4] main() Changes (demo_wmbus.c)
+================================================================================
+  + 新增 my_gpio_setup() 呼叫 (初始化後立即執行)
+  ~ _setup_wmbus_demo_meter() 改為 comment-out (改由 T2 迴圈直接驅動)
+  ~ 主迴圈邏輯:
+      原: while(1) { wise_main_proc(); }
+      改: while(1) {
+              if (wmbusRole == WMBUS_ROLE_OTHER)
+                  wise_main_proc();          // Collector 仍走原流程
+              else
+                  _meter_power_saving_proc_T2();  // Meter 走 T2 量測流程
+          }
+
+================================================================================
+[5] _meter_proc() Changes (demo_wmbus.c)
+================================================================================
+  E_MTR_STAT_IDLE → REPORTING:
+    + my_io_set(PIN_1, 1)   // TX TRIG
+
+  E_MTR_STAT_REPORTING → WAITING_RESP:
+    + my_io_set(PIN_1, 1)   // RX TRIG
+
+  E_MTR_STAT_WAITING_RESP timeout:
+    + my_io_set(PIN_1, 0)   // RX TIMEOUT
+
+================================================================================
+[6] _wmbus_meter_report() Changes (demo_wmbus.c)
+================================================================================
+  + debug_print("frameLen=%d\n", frameLen)
+
+================================================================================
+[7] _meter_report_timer() Changes (demo_wmbus.c)
+================================================================================
+  + debug_print("WMbus tx trig\n")   (reportRequest 設定前)
+
+================================================================================
+[8] _collector_response() Changes (demo_wmbus.c)
+================================================================================
+  ~ wmbus_setup_null_frame() 改為 comment-out
+  + frameLen 暫時 hardcode 為 10
+  (量測期間簡化 Collector response，避免 frame 建立影響時序)
+
+================================================================================
+[9] Bug Fixes (demo_wmbus.c)
+================================================================================
+  ~ 修正 gpio_gio_cfg / gpio_cfg 在 my_gpio_setup() 中的 re-assignment 語法:
+      原 (C syntax error): var = { .field = val, ... };
+      改 (C99 compound literal): var = (TYPE){ .field = val, ... };
+
+================================================================================
+End of Log
+================================================================================
