@@ -39,7 +39,7 @@ middleware/wise_wmbus_crypto/wise_wmbus_crypto.o: \
  D:\WISE_SDK\wise_sdk_release\wise_core_v2/platform/hal_intf/types.h \
  D:\WISE_SDK\wise_sdk_release\wise_core_v2\core_utils/wise_fifo.h \
  D:\WISE_SDK\wise_sdk_release\middleware\wise_system/es_platform_components.h \
- D:\WISE_SDK\wise_sdk_release\app\WISEDemoApp\config/components_demo_wmbus.h \
+ D:\WISE_SDK\wise_sdk_release\app\WISEDemoApp_T2_Meas\config/components_demo_wmbus.h \
  D:\WISE_SDK\wise_sdk_release\boards/board_default_cfg.h \
  D:\WISE_SDK\wise_sdk_release\middleware\wise_system/wise_cfg_check.h \
  D:/WISE_SDK/wise_sdk_release/middleware/wise_wmbus_crypto/wise_wmbus_crypto.h \
@@ -99,7 +99,7 @@ D:\WISE_SDK\wise_sdk_release\wise_core_v2\core_utils/util.h:
 D:\WISE_SDK\wise_sdk_release\wise_core_v2/platform/hal_intf/types.h:
 D:\WISE_SDK\wise_sdk_release\wise_core_v2\core_utils/wise_fifo.h:
 D:\WISE_SDK\wise_sdk_release\middleware\wise_system/es_platform_components.h:
-D:\WISE_SDK\wise_sdk_release\app\WISEDemoApp\config/components_demo_wmbus.h:
+D:\WISE_SDK\wise_sdk_release\app\WISEDemoApp_T2_Meas\config/components_demo_wmbus.h:
 D:\WISE_SDK\wise_sdk_release\boards/board_default_cfg.h:
 D:\WISE_SDK\wise_sdk_release\middleware\wise_system/wise_cfg_check.h:
 D:/WISE_SDK/wise_sdk_release/middleware/wise_wmbus_crypto/wise_wmbus_crypto.h:

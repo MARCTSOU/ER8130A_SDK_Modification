@@ -78,14 +78,14 @@ uint8_t _wmbus_frame_add_payload_i32(uint8_t *buffer, WMBUSframe_dibFunction_t d
 }
 
 static uint16_t setupSTLHeader(void *buffer, uint8_t mode, uint8_t ciField, uint8_t accessNumber, WMBUS_accessibility_t accessibility,
-                               bool synchronized, void *payload, uint16_t payloadLength)
+                               bool synchronized, uint8_t *payload, uint16_t payloadLength)
 {
     (void)ciField;
     WMBUS_stl_header_t *stlHeader = (WMBUS_stl_header_t *)buffer;
 
     memset(stlHeader, 0, sizeof(WMBUS_stl_header_t)); //clear the header
 
-    stlHeader->ciField                         = WMBUS_CI_EN13757_3_APPLICATION_SHORT;
+    stlHeader->ciField                         = ciField;
     stlHeader->accessNumber                    = accessNumber;
     stlHeader->confWord.mode_0_5.mode          = mode;
     stlHeader->confWord.mode_0_5.accessibility = accessibility;
@@ -105,7 +105,13 @@ static uint16_t setupSTLHeader(void *buffer, uint8_t mode, uint8_t ciField, uint
 
         return 16 * stlHeader->confWord.mode_0_5.numOfEncBlocks; //payloadlength probably changed due to padding
     } else {
-        return payloadLength;
+//        for(uint8_t i=0; i<payloadLength; i++)
+//            printf("pl%d=%02X\r\n", i, payload[i]);
+        memcpy((uint8_t*)(buffer+1), payload, payloadLength); //Marc add
+        if(ciField)
+        	return payloadLength + 1; //+1 for the STL header byte (CI field)
+        else
+        	return payloadLength;
     }
 }
 
@@ -153,7 +159,7 @@ uint16_t wmbus_setup_tx_frame(uint8_t *buffer, uint8_t accessNumber, WMBUS_acces
     if (encrypt) { //2B AES check
         frameLength += _add_idle_filler(payloadPtr + frameLength, 2);
     }
-
+#if  0 //CI =7A or 79h
     //VIF 0x13 is volume in m^3
     frameLength += _wmbus_frame_add_payload_i32(payloadPtr + frameLength, WMBUS_DIB_FUNCTION_INSTANTANEOUS, 0x13, 0x1000);
 
@@ -162,11 +168,36 @@ uint16_t wmbus_setup_tx_frame(uint8_t *buffer, uint8_t accessNumber, WMBUS_acces
 
     //continue with STL header, since encryption could change the length
     frameLength = setupSTLHeader(stlPtr, encrypt ? 5 : 0, WMBUS_CI_EN13757_3_APPLICATION_SHORT, accessNumber, accessibility, periodic, payloadPtr, frameLength);
+    frameLength += sizeof(WMBUS_dll_header_t) + sizeof(WMBUS_stl_header_t); //add the header lengths to frameLnegth
+#else //CI = 78H, (marc)
+    //printf("frameLength1=%d\n", frameLength);
+    frameLength += 5; //dummy payload for CI 78h, since some concentrators might reject frames with no payload, and we want to test the encryption with CI 78h as well
+    payloadPtr[0] = 0x0B;
+    payloadPtr[1] = 0x13;
+    payloadPtr[2] = 0x43;
+    payloadPtr[3] = 0x65;
+    payloadPtr[4] = 0x87;
+    //printf("frameLength2=%d\n", frameLength);
 
-    //add the header lengths to frameLnegth
-    frameLength += sizeof(WMBUS_dll_header_t) + sizeof(WMBUS_stl_header_t);
+    frameLength = setupSTLHeader(stlPtr, encrypt ? 5 : 0,
+    		WMBUS_CI_EN13757_3_APPLICATION_NONE,
+			accessNumber, accessibility,
+			periodic,
+			payloadPtr, frameLength);
+
+    frameLength += sizeof(WMBUS_dll_header_t); //add the header lengths to frameLnegth
+#endif
+
     //finally, set up the DLL header
+    //printf("frameLength4=%d\n", frameLength);
     setupDLLHeader(dllPtr, false, frameLength, WMBUS_FUNCTION_SND_NR, true, false, false);
+    // buffer = dllPtr
+    // isFrameB = false
+    // frameLength = frameLength
+    // functionCode = WMBUS_FUNCTION_SND_NR
+    // primary = true
+    // fcvDcf = false
+    // fcbAcd = false
 
     return frameLength;
 }
@@ -184,12 +215,28 @@ uint16_t wmbus_setup_null_frame(uint8_t *buffer, uint8_t accessNumber, WMBUS_acc
     if (encrypt) { //2B AES check
         frameLength += _add_idle_filler(payloadPtr + frameLength, 2);
     }
-    
+#if 0//CI + Data
     //continue with STL header, since encryption could change the length
-    frameLength = setupSTLHeader(stlPtr, encrypt ? 5 : 0, WMBUS_CI_EN13757_3_APPLICATION_SHORT, accessNumber, accessibility, periodic, payloadPtr, frameLength);
+	frameLength = setupSTLHeader(stlPtr, encrypt ? 5 : 0, WMBUS_CI_EN13757_3_APPLICATION_CF_SHORT, accessNumber, accessibility, periodic, payloadPtr, frameLength);
 
+	//add the header lengths to frameLnegth
+	frameLength += sizeof(WMBUS_dll_header_t) + sizeof(WMBUS_stl_header_t);
+#else	//ACK
+	//printf("frameLength1=%d\r\n", frameLength);
+    //continue with STL header, since encryption could change the length
+    frameLength = setupSTLHeader(stlPtr, encrypt ? 5 : 0, 
+                                WMBUS_CI_EN13757_3_TRANSPORT_TO_METER_LONG, 
+                                accessNumber, accessibility, 
+                                periodic, 
+                                payloadPtr, frameLength);
+    //printf("frameLength2=%d\r\n", frameLength);
     //add the header lengths to frameLnegth
     frameLength += sizeof(WMBUS_dll_header_t) + sizeof(WMBUS_stl_header_t);
+
+//    printf("frameLength3=%d\r\n", frameLength);
+//    printf("WMBUS_dll_header_t=%d\r\n", sizeof(WMBUS_dll_header_t));
+//    printf("WMBUS_stl_header_t=%d\r\n", sizeof(WMBUS_stl_header_t));
+#endif
     //finally, set up the DLL header
     setupDLLHeader(dllPtr, false, frameLength, WMBUS_FUNCTION_SND_NR, true, false, false);
 

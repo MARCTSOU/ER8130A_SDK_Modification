@@ -78,13 +78,13 @@
 #define WMBUS_RF_BUFFER_LEN         768 /**< Radio driver buffer pool size in bytes. */
 
 #ifdef WMBUS_DEMO_PHY_METER_PD
-#define METER_REPORT_INTERVAL       15000
+#define METER_REPORT_INTERVAL       5000//15000
 #else
-#define METER_REPORT_INTERVAL       2000 /**< Meter periodic report interval in milliseconds. */
+#define METER_REPORT_INTERVAL       3000//5000 /**< Meter periodic report interval in milliseconds. */
 #endif
 
-#define METER_RESP_TIMEOUT          100 /**< Meter response wait timeout in milliseconds. */
-#define COLLECTOR_ACK_TIME          2//5    /**< Collector ACK response delay in milliseconds. */
+#define METER_RESP_TIMEOUT          17 	/**< Meter response wait timeout in milliseconds. */
+#define COLLECTOR_ACK_TIME          1    /**< Collector ACK response delay in milliseconds. */
 
 #define WMBUS_TX_BUF_LEN            256  /**< Local   TX frame buffer length in bytes. */
 #define WMBUS_RX_BUF_LEN            256  /**< Local RX frame buffer length in bytes. */
@@ -159,6 +159,7 @@ static uint8_t reportFinished = 0;
 
 /** @brief Set when a frame is received (RX_FRAME or RX_ERR). */
 static uint8_t frameReceived = 0;
+static uint8_t frameSyncDetected = 0;
 
 /** @brief RX frame metadata returned by ::wise_radio_get_rx_frame_info(). */
 static WISE_RX_META_T rxFrameMeta = {0};
@@ -193,9 +194,12 @@ typedef enum {
 /* ========================================================================== */
 /* Radio Event Callback                                                       */
 /* ========================================================================== */
-
+#define MEAS_T2			0
+#define MEAS_TX_ONLY	1
+#define MEAS_RX_ONLY	2
+#define MEAS_TYPE		MEAS_T2
 /**
- * @brief Radio event callback for WMBus PHY demo.
+ * @brief Radio event callback  for WMBus PHY demo.
  *
  * RX events:
  * - On RX_FRAME: read RX frame info and copy payload to @ref mbusRxBuffer
@@ -212,7 +216,13 @@ typedef enum {
  */
 static void radioWMbusEventCb(WISE_RADIO_EVT_T evt)
 {
-    if ((evt & WISE_RADIO_EVT_RX_FRAME) || (evt & WISE_RADIO_EVT_RX_ERR))
+//	if(evt & WISE_RADIO_EVT_RX_SYNC_WORD)
+//	{
+//		//frameSyncDetected = 1;
+//		my_io_set(DEMO_GPIO_PIN_1, 1);
+//	}
+
+    if ((evt & WISE_RADIO_EVT_RX_FRAME) || (evt & WISE_RADIO_EVT_RX_ERR) )
     {
         uint32_t bufAddr = 0;
 
@@ -225,7 +235,7 @@ static void radioWMbusEventCb(WISE_RADIO_EVT_T evt)
                 }
             }
         }
-
+       // my_io_set(DEMO_GPIO_PIN_1, 0);
         frameReceived = 1;
         wise_radio_release_rx_frame(WMBUS_RADIO_INTF);
     }
@@ -313,7 +323,7 @@ void my_gpio_setup(void)
 	hal_intf_gpio_set_gio_fun(&gpio_gio_cfg);
 
 	gpio_gio_cfg = (GPIO_GIO_CFG_INFO){.pin_idx = DEMO_GPIO_PIN_4,
-	                                   .gio_fun = GIO_FUN_TX_DATA_START};
+	                                   .gio_fun = GIO_FUN_RX_SYNC_WORD};
 
 	gpio_cfg = (WISE_GPIO_CFG_T){.pin_idx   = DEMO_GPIO_PIN_4,
 	                             .mode      = MODE_PERI_2,
@@ -325,16 +335,36 @@ void my_gpio_setup(void)
 	hal_intf_gpio_set_gio_fun(&gpio_gio_cfg);
 #endif
 
-	my_io_set(DEMO_GPIO_PIN_1, 1);
+//	my_io_set(DEMO_GPIO_PIN_1, 1);
+//	my_io_set(DEMO_GPIO_PIN_2, 0);
+
+	my_io_set(DEMO_GPIO_PIN_1, 0);
 	my_io_set(DEMO_GPIO_PIN_2, 0);
 }
 
 void my_io_set(uint8_t pin_idx, GPIO_STATUS status)
 {
-	if(DEMO_GPIO_PIN_2 == pin_idx)
-		return;
+//	if(DEMO_GPIO_PIN_2 == pin_idx)
+//		return;
 
 	wise_gpio_write(pin_idx, status);
+}
+
+void my_delay_ms(uint16_t ms)
+{
+    #if 0
+    wise_tick_delay_ms(ms);
+    #else
+    uint32_t startTick = wise_wutmr_get_counter();
+    while(1)
+    {
+		if ((wise_wutmr_get_counter() - startTick) >= wise_wutmr_ms_to_clk(ms))
+		{
+			break;
+		}
+    }
+    #endif
+
 }
 /* ========================================================================== */
 /* Main                                                                       */
@@ -377,6 +407,7 @@ void main(void)
         biDirectionMode = 1;
 
     wise_radio_wmbus_set_mode(WMBUS_RADIO_INTF, wmbusRole, wmbusMode);
+    wise_radio_wmbus_set_max_frame_len(WMBUS_RADIO_INTF, 30);
     wise_radio_set_tx_pwr(WMBUS_RADIO_INTF, 127);
 
     printf("Start WMbus %s-%s\n", WMBUS_MODE_STR[wmbusMode], WMBUS_ROLE_STR[wmbusRole]);
@@ -387,6 +418,10 @@ void main(void)
     _setup_wmbus_demo_collector();
 #endif
 
+#if MEAS_TYPE == MEAS_RX_ONLY
+    wise_radio_mbus_rx_start(WMBUS_RADIO_INTF, RADIO_RX_CONTINUOUS);
+#endif
+
     while (1) {
     	if(wmbusRole == WMBUS_ROLE_OTHER)
     	{
@@ -394,22 +429,25 @@ void main(void)
     	}
     	else
     	{
-#if 1
-    		//wise_main_proc();
+#if MEAS_TYPE == MEAS_T21
     		_meter_power_saving_proc_T2();
+    		//_meter_power_saving_proc();
+#elif MEAS_TYPE == MEAS_TX_ONLY
+    		reportFinished = 0;
+			_wmbus_meter_report();
+			while (!reportFinished) __NOP();
+#elif MEAS_TYPE == MEAS_RX_ONLY
+
 #else
     		reportFinished = 0;
 			_wmbus_meter_report();
 			while (!reportFinished) __NOP();
-			wise_tick_delay_ms(1000);
+			my_delay_ms(1000);
 #endif
     	}
 #ifdef WMBUS_DEMO_PHY_METER_PD
         _meter_power_saving_proc();
 #endif
-
-        //wise_gpio_toggle(DEMO_GPIO_PIN_1);
-		//wise_tick_delay_ms(1000);
     }
 }
 
@@ -429,8 +467,8 @@ void _wmbus_meter_report(void)
 {
     uint16_t frameLen = 0;
     memset(mbusTxBuffer, 0, WMBUS_TX_BUF_LEN);
-    frameLen = wmbus_setup_tx_frame(mbusTxBuffer, accessNumber, wmbusAccessbility, true, true);
-    debug_print("frameLen=%d\n", frameLen);
+    frameLen = wmbus_setup_tx_frame(mbusTxBuffer, accessNumber, wmbusAccessbility, true, false);
+    //debug_print("frameLen=%d\n", frameLen);
     reportFinished = 0;
     wise_radio_wmbus_tx_frame(WMBUS_RADIO_INTF, mbusTxBuffer, frameLen);
     accessNumber++;
@@ -550,29 +588,32 @@ static void _meter_power_saving_proc()
         prevRptTick = tickNow;
 
         tickNow = wise_wutmr_clk_to_ms(tickNow);
-        wise_log_time_info(tickNow * 10);
-        debug_print("WMbus meter report %lu\n", ++reportCount);
+		wise_log_time_info(tickNow * 10);
+		debug_print("WMbus meter report %lu\n", ++reportCount);
 
         sleepTick = nextRptTick - wise_wutmr_get_counter();
         wise_system_sleep(wise_wutmr_clk_to_ms(sleepTick) - 5); //wakeup 5ms earlier
     }
 }
 
-#define ENABLE_METER_LOG	1
+#define ENABLE_METER_LOG	0
 static void _meter_power_saving_proc_T2()
 {
     uint32_t tickNow = wise_wutmr_get_counter();
     static uint32_t prevRptTick = 0;
     static uint32_t reportCount = 0;
 
-#if ENABLE_METER_LOG
+//#if ENABLE_METER_LOG
     uint32_t logTime = wise_get_tu();
-#endif
+//#endif
 
     if(((prevRptTick == 0) && (reportCount == 0)) || (tickNow - prevRptTick) >= wise_wutmr_ms_to_clk(METER_REPORT_INTERVAL))
     {
         uint32_t nextRptTick = tickNow + wise_wutmr_ms_to_clk(METER_REPORT_INTERVAL);
         uint32_t sleepTick = 0;
+
+        my_io_set(DEMO_GPIO_PIN_1, 0);
+		my_io_set(DEMO_GPIO_PIN_2, 0);
         //-------------------------------------------------------------------
         /* TX one packet (blocking mode, returns when TX complete) */
 #if ENABLE_METER_LOG
@@ -585,40 +626,57 @@ static void _meter_power_saving_proc_T2()
         wise_log_time_info(tickNow * 10);
 		debug_print("WMbus meter report %lu\n", ++reportCount);
 #endif
+		debug_print("tx%lu\n", ++reportCount);
         //-------------------------------------------------------------------
         /* Open RX and wait for response or timeout */
 #if ENABLE_METER_LOG
 		logTime = wise_get_tu();
 #endif
+		my_delay_ms(1);
+		frameSyncDetected = 0;
 		frameReceived = 0;
 		uint32_t rxStartTick = wise_wutmr_get_counter();
 		wise_radio_mbus_rx_start(WMBUS_RADIO_INTF, RADIO_RX_ONE_SHOT);
-		my_io_set(DEMO_GPIO_PIN_2, 1);
-		//debug_print("1111\n");
-		while (!frameReceived)
+		//my_io_set(DEMO_GPIO_PIN_2, 1);
+		while (1)
 		{
-			//debug_print("1111-2\n");
-			if ((wise_wutmr_get_counter() - rxStartTick) >= wise_wutmr_ms_to_clk(METER_RESP_TIMEOUT))
-			{ /* RX TIMEOUT =================*/
-#if ENABLE_METER_LOG
-				logTime = wise_get_tu();
-#endif
-				wise_radio_rx_stop(WMBUS_RADIO_INTF);
-#if ENABLE_METER_LOG
-				wise_log_time_info(logTime);
-				debug_print("wait response timeout\n");
-#endif
+			logTime = wise_get_tu();
+			if(frameReceived)
+			{
+				//my_io_set(DEMO_GPIO_PIN_1, 0);
+				debug_print("received\n");
 				break;
 			}
+
+			if(frameSyncDetected == 0)
+			{
+				//my_io_set(DEMO_GPIO_PIN_2, 1);
+				if ((wise_wutmr_get_counter() - rxStartTick) >= wise_wutmr_ms_to_clk(METER_RESP_TIMEOUT))
+				{ /* RX TIMEOUT =================*/
+	#if ENABLE_METER_LOG
+					logTime = wise_get_tu();
+	#endif
+					wise_radio_rx_stop(WMBUS_RADIO_INTF);
+	//#if ENABLE_METER_LOG
+					my_io_set(DEMO_GPIO_PIN_2, 1);
+					wise_log_time_info(logTime);
+					debug_print("wait response timeout\n");
+	//#endif
+					break;
+				}
+			}
 		}
-		//debug_print("2222\n");
-		my_io_set(DEMO_GPIO_PIN_2, 0);
+		//debug_print("frameSyncDetected=%d\n", frameSyncDetected);
+		//my_io_set(DEMO_GPIO_PIN_2, 0);
 		if (frameReceived && rxFrameMeta.valid)
 		{ /* RX DONE =================*/
 #if ENABLE_METER_LOG
 			logTime = wise_get_tu();
 			wise_log_time_info(logTime);
 			debug_print("received response rssi=%d\n", rxFrameMeta.rssi);
+			//wmbus_dump_frame_info(mbusRxBuffer, rxFrameMeta.data_len);
+#else
+			debug_print("rssi=%d\n", rxFrameMeta.rssi);
 #endif
 		}
 		//my_io_set(DEMO_GPIO_PIN_1, 0);    /* RX DONE or TIMEOUT =================*/
@@ -636,10 +694,10 @@ static void _meter_power_saving_proc_T2()
 #if ENABLE_METER_LOG
         debug_print("sleepTick_ms=%d\n", wise_wutmr_clk_to_ms(sleepTick));
 #endif
-        my_io_set(DEMO_GPIO_PIN_1, 0);    /* SLEEP =================*/
-        //wise_system_sleep(wise_wutmr_clk_to_ms(sleepTick));
-        wise_tick_delay_ms(wise_wutmr_clk_to_ms(sleepTick));
-        my_io_set(DEMO_GPIO_PIN_1, 1);    /* Wakeup =================*/
+        //my_io_set(DEMO_GPIO_PIN_1, 0);    /* SLEEP =================*/
+        wise_system_sleep(wise_wutmr_clk_to_ms(sleepTick));
+        //my_delay_ms(wise_wutmr_clk_to_ms(sleepTick));
+        //my_io_set(DEMO_GPIO_PIN_1, 1);    /* Wakeup =================*/
     }
 }
 
@@ -703,8 +761,8 @@ void _collector_response(void)
     uint16_t frameLen = 0;
 
     memset(mbusTxBuffer, 0, WMBUS_TX_BUF_LEN);
-    //frameLen = wmbus_setup_null_frame(mbusTxBuffer, accessNumber, wmbusAccessbility, true, true);
-    frameLen = 10;
+    frameLen = wmbus_setup_null_frame(mbusTxBuffer, accessNumber, wmbusAccessbility, true, false);
+    //frameLen = 12;
     //debug_print("frameLen=%d\n", frameLen);
     wise_radio_wmbus_tx_frame(WMBUS_RADIO_INTF, mbusTxBuffer, frameLen);
 
@@ -739,7 +797,7 @@ static void _collector_proc(void)
 
             wise_log_time_info(logTime);
             debug_print("received meter report rssi=%d\n", rxFrameMeta.rssi);
-            wmbus_dump_frame_info(mbusRxBuffer, rxFrameMeta.data_len);
+            //wmbus_dump_frame_info(mbusRxBuffer, rxFrameMeta.data_len);
         }
 
         frameReceived = 0;

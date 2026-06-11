@@ -1,5 +1,5 @@
 src/demo_wmbus/demo_wmbus.o: \
- D:/WISE_SDK/wise_sdk_release/app/WISEDemoApp/src/demo_wmbus/demo_wmbus.c \
+ D:/WISE_SDK/wise_sdk_release/app/WISEDemoApp_T2_Meas/src/demo_wmbus/demo_wmbus.c \
  D:\WISE_SDK\wise_sdk_release\middleware\wise_system/wise.h \
  D:\WISE_SDK\wise_sdk_release\wise_core_v2\api/wise_core.h \
  D:\WISE_SDK\wise_sdk_release\wise_core_v2\platform\hal_intf/types.h \
@@ -39,7 +39,7 @@ src/demo_wmbus/demo_wmbus.o: \
  D:\WISE_SDK\wise_sdk_release\wise_core_v2/platform/hal_intf/types.h \
  D:\WISE_SDK\wise_sdk_release\wise_core_v2\core_utils/wise_fifo.h \
  D:\WISE_SDK\wise_sdk_release\middleware\wise_system/es_platform_components.h \
- D:\WISE_SDK\wise_sdk_release\app\WISEDemoApp\config/components_demo_wmbus.h \
+ D:\WISE_SDK\wise_sdk_release\app\WISEDemoApp_T2_Meas\config/components_demo_wmbus.h \
  D:\WISE_SDK\wise_sdk_release\boards/board_default_cfg.h \
  D:\WISE_SDK\wise_sdk_release\middleware\wise_system/wise_cfg_check.h \
  D:\WISE_SDK\wise_sdk_release\wise_core_v2\api/wise_gpio_api.h \
@@ -68,8 +68,8 @@ src/demo_wmbus/demo_wmbus.o: \
  D:\WISE_SDK\wise_sdk_release\wise_core_v2\platform\hal_intf/hal_intf_wutmr.h \
  D:\WISE_SDK\wise_sdk_release\middleware/wise_shell_v2/src/shell.h \
  D:/WISE_SDK/wise_sdk_release/middleware/wise_shell_v2/shell_config.h \
- D:\WISE_SDK\wise_sdk_release\app\WISEDemoApp\src/demo_app_common.h \
- D:\WISE_SDK\wise_sdk_release\app\WISEDemoApp\src/app_shell_commands.h \
+ D:\WISE_SDK\wise_sdk_release\app\WISEDemoApp_T2_Meas\src/demo_app_common.h \
+ D:\WISE_SDK\wise_sdk_release\app\WISEDemoApp_T2_Meas\src/app_shell_commands.h \
  D:\WISE_SDK\wise_sdk_release\middleware\wise_wmbus_crypto/wise_wmbus_crypto.h \
  D:\WISE_SDK\wise_sdk_release\third_party\mbedtls\include/mbedtls/aes.h \
  D:\WISE_SDK\wise_sdk_release\third_party\mbedtls\include/mbedtls/private_access.h \
@@ -88,7 +88,7 @@ src/demo_wmbus/demo_wmbus.o: \
  D:\WISE_SDK\wise_sdk_release\third_party\mbedtls\include/mbedtls/check_config.h \
  D:\WISE_SDK\wise_sdk_release\third_party\mbedtls\include/mbedtls/platform_util.h \
  D:\WISE_SDK\wise_sdk_release\third_party\mbedtls\include/mbedtls/cipher.h \
- D:/WISE_SDK/wise_sdk_release/app/WISEDemoApp/src/demo_wmbus/wmbus_helper.h
+ D:/WISE_SDK/wise_sdk_release/app/WISEDemoApp_T2_Meas/src/demo_wmbus/wmbus_helper.h
 D:\WISE_SDK\wise_sdk_release\middleware\wise_system/wise.h:
 D:\WISE_SDK\wise_sdk_release\wise_core_v2\api/wise_core.h:
 D:\WISE_SDK\wise_sdk_release\wise_core_v2\platform\hal_intf/types.h:
@@ -128,7 +128,7 @@ D:\WISE_SDK\wise_sdk_release\wise_core_v2\core_utils/util.h:
 D:\WISE_SDK\wise_sdk_release\wise_core_v2/platform/hal_intf/types.h:
 D:\WISE_SDK\wise_sdk_release\wise_core_v2\core_utils/wise_fifo.h:
 D:\WISE_SDK\wise_sdk_release\middleware\wise_system/es_platform_components.h:
-D:\WISE_SDK\wise_sdk_release\app\WISEDemoApp\config/components_demo_wmbus.h:
+D:\WISE_SDK\wise_sdk_release\app\WISEDemoApp_T2_Meas\config/components_demo_wmbus.h:
 D:\WISE_SDK\wise_sdk_release\boards/board_default_cfg.h:
 D:\WISE_SDK\wise_sdk_release\middleware\wise_system/wise_cfg_check.h:
 D:\WISE_SDK\wise_sdk_release\wise_core_v2\api/wise_gpio_api.h:
@@ -157,8 +157,8 @@ D:\WISE_SDK\wise_sdk_release\wise_core_v2\api/wise_wutmr_api.h:
 D:\WISE_SDK\wise_sdk_release\wise_core_v2\platform\hal_intf/hal_intf_wutmr.h:
 D:\WISE_SDK\wise_sdk_release\middleware/wise_shell_v2/src/shell.h:
 D:/WISE_SDK/wise_sdk_release/middleware/wise_shell_v2/shell_config.h:
-D:\WISE_SDK\wise_sdk_release\app\WISEDemoApp\src/demo_app_common.h:
-D:\WISE_SDK\wise_sdk_release\app\WISEDemoApp\src/app_shell_commands.h:
+D:\WISE_SDK\wise_sdk_release\app\WISEDemoApp_T2_Meas\src/demo_app_common.h:
+D:\WISE_SDK\wise_sdk_release\app\WISEDemoApp_T2_Meas\src/app_shell_commands.h:
 D:\WISE_SDK\wise_sdk_release\middleware\wise_wmbus_crypto/wise_wmbus_crypto.h:
 D:\WISE_SDK\wise_sdk_release\third_party\mbedtls\include/mbedtls/aes.h:
 D:\WISE_SDK\wise_sdk_release\third_party\mbedtls\include/mbedtls/private_access.h:
@@ -177,4 +177,4 @@ D:\WISE_SDK\wise_sdk_release\third_party\mbedtls\include/mbedtls/config_adjust_s
 D:\WISE_SDK\wise_sdk_release\third_party\mbedtls\include/mbedtls/check_config.h:
 D:\WISE_SDK\wise_sdk_release\third_party\mbedtls\include/mbedtls/platform_util.h:
 D:\WISE_SDK\wise_sdk_release\third_party\mbedtls\include/mbedtls/cipher.h:
-D:/WISE_SDK/wise_sdk_release/app/WISEDemoApp/src/demo_wmbus/wmbus_helper.h:
+D:/WISE_SDK/wise_sdk_release/app/WISEDemoApp_T2_Meas/src/demo_wmbus/wmbus_helper.h:

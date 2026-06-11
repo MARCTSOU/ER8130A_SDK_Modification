@@ -391,7 +391,9 @@ void main(void)
     wise_radio_set_rx_mode(0, RADIO_RX_ONE_SHOT);//RADIO_RX_CONTINUOUS);
 
     while (1) {
-        //wise_main_proc();\
+#if 0
+        wise_main_proc();
+#else
     	/*   Step1 TX */
 //    	if (WISE_SUCCESS != wise_radio_tx_frame(rfIntf, rfActiveCh, TEST_PACKET, sizeof(TEST_PACKET))) {
 //			printf("tx failed\r\n");
@@ -406,11 +408,12 @@ void main(void)
 		radioReceiving = 1;
 		while(!received_flag) __NOP();
 		printf("wait a sec\r\n");
-		wise_tick_delay_ms(100);
+		//wise_tick_delay_ms(100);
 
 		/*   Step3 SLEEP */
 		printf("enter_sleep\r\n");
 		wise_system_sleep(1000);
+#endif
     }
 }
 
