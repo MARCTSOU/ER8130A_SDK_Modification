@@ -264,7 +264,9 @@ void main(void)
     if((wmbusMode == WMBUS_MODE_S2) || (wmbusMode == WMBUS_MODE_T2) || (wmbusMode == WMBUS_MODE_C2) || (wmbusMode == WMBUS_MODE_R2))
         biDirectionMode = 1;
 
+    while(1);
     wise_radio_wmbus_set_mode(WMBUS_RADIO_INTF, wmbusRole, wmbusMode);
+
     wise_radio_set_tx_pwr(WMBUS_RADIO_INTF, 127);
 
     printf("Start WMbus %s-%s\n", WMBUS_MODE_STR[wmbusMode], WMBUS_ROLE_STR[wmbusRole]);

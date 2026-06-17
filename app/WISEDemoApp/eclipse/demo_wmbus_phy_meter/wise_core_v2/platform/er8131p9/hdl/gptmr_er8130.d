@@ -1,0 +1,70 @@
+wise_core_v2/platform/er8131p9/hdl/gptmr_er8130.o: \
+ D:/WISE_SDK/wise_sdk_release/wise_core_v2/platform/er8131p9/hdl/gptmr_er8130.c \
+ D:\WISE_SDK\wise_sdk_release\wise_core_v2\platform\er8131p9/hdl/gptmr_er8130.h \
+ D:\WISE_SDK\wise_sdk_release\wise_core_v2\platform\er8131p9\arm_core/esmt_chip_specific.h \
+ D:\WISE_SDK\wise_sdk_release\wise_core_v2\platform\er8131p9\arm_core/cmsis/include/er8xxx.h \
+ D:\WISE_SDK\wise_sdk_release\wise_core_v2\platform\er8131p9\arm_core/cmsis/include/core_cm3.h \
+ D:\WISE_SDK\wise_sdk_release\wise_core_v2\platform\er8131p9\arm_core/cmsis/include/core_cmInstr.h \
+ D:\WISE_SDK\wise_sdk_release\wise_core_v2\platform\er8131p9\arm_core/cmsis/include/core_cmFunc.h \
+ D:\WISE_SDK\wise_sdk_release\wise_core_v2\platform\er8131p9\arm_core/cmsis/include/system_er81xx.h \
+ D:\WISE_SDK\wise_sdk_release\wise_core_v2\platform\er8131p9\arm_core/cmsis/include/regfiles/aes_reg_er8130.h \
+ D:\WISE_SDK\wise_sdk_release\wise_core_v2\platform\er8131p9\arm_core/cmsis/include/er8xxx.h \
+ D:\WISE_SDK\wise_sdk_release\wise_core_v2\platform\er8131p9\arm_core/cmsis/include/regfiles/cache_reg_er8130.h \
+ D:\WISE_SDK\wise_sdk_release\wise_core_v2\platform\er8131p9\arm_core/cmsis/include/regfiles/dma_reg_er8130.h \
+ D:\WISE_SDK\wise_sdk_release\wise_core_v2\platform\er8131p9\arm_core/cmsis/include/regfiles/efuctl_reg_er8130.h \
+ D:\WISE_SDK\wise_sdk_release\wise_core_v2\platform\er8131p9\arm_core/cmsis/include/regfiles/extpmu_reg_er8130.h \
+ D:\WISE_SDK\wise_sdk_release\wise_core_v2\platform\er8131p9\arm_core/cmsis/include/regfiles/gptmr_reg_er8130.h \
+ D:\WISE_SDK\wise_sdk_release\wise_core_v2\platform\er8131p9\arm_core/cmsis/include/regfiles/i2c_reg_er8130.h \
+ D:\WISE_SDK\wise_sdk_release\wise_core_v2\platform\er8131p9\arm_core/cmsis/include/regfiles/ioctrl_reg_er8130.h \
+ D:\WISE_SDK\wise_sdk_release\wise_core_v2\platform\er8131p9\arm_core/cmsis/include/regfiles/nfc_reg_er8130.h \
+ D:\WISE_SDK\wise_sdk_release\wise_core_v2\platform\er8131p9\arm_core/cmsis/include/regfiles/pcrmu_reg_er8130.h \
+ D:\WISE_SDK\wise_sdk_release\wise_core_v2\platform\er8131p9\arm_core/cmsis/include/regfiles/pio_reg_er8130.h \
+ D:\WISE_SDK\wise_sdk_release\wise_core_v2\platform\er8131p9\arm_core/cmsis/include/regfiles/pwm_reg_er8130.h \
+ D:\WISE_SDK\wise_sdk_release\wise_core_v2\platform\er8131p9\arm_core/cmsis/include/regfiles/pwmslow_reg_er8130.h \
+ D:\WISE_SDK\wise_sdk_release\wise_core_v2\platform\er8131p9\arm_core/cmsis/include/regfiles/rtc_reg_er8130.h \
+ D:\WISE_SDK\wise_sdk_release\wise_core_v2\platform\er8131p9\arm_core/cmsis/include/regfiles/sha_reg_er8130.h \
+ D:\WISE_SDK\wise_sdk_release\wise_core_v2\platform\er8131p9\arm_core/cmsis/include/regfiles/spi_reg_er8130.h \
+ D:\WISE_SDK\wise_sdk_release\wise_core_v2\platform\er8131p9\arm_core/cmsis/include/regfiles/sys_reg_er8130.h \
+ D:\WISE_SDK\wise_sdk_release\wise_core_v2\platform\er8131p9\arm_core/cmsis/include/regfiles/trng_reg_er8130.h \
+ D:\WISE_SDK\wise_sdk_release\wise_core_v2\platform\er8131p9\arm_core/cmsis/include/regfiles/uart_reg_er8130.h \
+ D:\WISE_SDK\wise_sdk_release\wise_core_v2\platform\er8131p9\arm_core/cmsis/include/regfiles/wdt_reg_er8130.h \
+ D:\WISE_SDK\wise_sdk_release\wise_core_v2\platform\er8131p9\arm_core/cmsis/include/regfiles/wutmr_reg_er8130.h \
+ D:\WISE_SDK\wise_sdk_release\wise_core_v2\platform\er8131p9\arm_core/cmsis/include/regfiles/xipast_reg_er8130.h \
+ D:\WISE_SDK\wise_sdk_release\wise_core_v2\radio_lib\er8131p9/regfiles/ana_reg_er8130.h \
+ D:\WISE_SDK\wise_sdk_release\wise_core_v2\radio_lib\er8131p9/regfiles/bbp_reg_er8130.h \
+ D:\WISE_SDK\wise_sdk_release\wise_core_v2\radio_lib\er8131p9/regfiles/mac_reg_er8130.h \
+ D:\WISE_SDK\wise_sdk_release\wise_core_v2\platform\hal_intf/types.h
+D:\WISE_SDK\wise_sdk_release\wise_core_v2\platform\er8131p9/hdl/gptmr_er8130.h:
+D:\WISE_SDK\wise_sdk_release\wise_core_v2\platform\er8131p9\arm_core/esmt_chip_specific.h:
+D:\WISE_SDK\wise_sdk_release\wise_core_v2\platform\er8131p9\arm_core/cmsis/include/er8xxx.h:
+D:\WISE_SDK\wise_sdk_release\wise_core_v2\platform\er8131p9\arm_core/cmsis/include/core_cm3.h:
+D:\WISE_SDK\wise_sdk_release\wise_core_v2\platform\er8131p9\arm_core/cmsis/include/core_cmInstr.h:
+D:\WISE_SDK\wise_sdk_release\wise_core_v2\platform\er8131p9\arm_core/cmsis/include/core_cmFunc.h:
+D:\WISE_SDK\wise_sdk_release\wise_core_v2\platform\er8131p9\arm_core/cmsis/include/system_er81xx.h:
+D:\WISE_SDK\wise_sdk_release\wise_core_v2\platform\er8131p9\arm_core/cmsis/include/regfiles/aes_reg_er8130.h:
+D:\WISE_SDK\wise_sdk_release\wise_core_v2\platform\er8131p9\arm_core/cmsis/include/er8xxx.h:
+D:\WISE_SDK\wise_sdk_release\wise_core_v2\platform\er8131p9\arm_core/cmsis/include/regfiles/cache_reg_er8130.h:
+D:\WISE_SDK\wise_sdk_release\wise_core_v2\platform\er8131p9\arm_core/cmsis/include/regfiles/dma_reg_er8130.h:
+D:\WISE_SDK\wise_sdk_release\wise_core_v2\platform\er8131p9\arm_core/cmsis/include/regfiles/efuctl_reg_er8130.h:
+D:\WISE_SDK\wise_sdk_release\wise_core_v2\platform\er8131p9\arm_core/cmsis/include/regfiles/extpmu_reg_er8130.h:
+D:\WISE_SDK\wise_sdk_release\wise_core_v2\platform\er8131p9\arm_core/cmsis/include/regfiles/gptmr_reg_er8130.h:
+D:\WISE_SDK\wise_sdk_release\wise_core_v2\platform\er8131p9\arm_core/cmsis/include/regfiles/i2c_reg_er8130.h:
+D:\WISE_SDK\wise_sdk_release\wise_core_v2\platform\er8131p9\arm_core/cmsis/include/regfiles/ioctrl_reg_er8130.h:
+D:\WISE_SDK\wise_sdk_release\wise_core_v2\platform\er8131p9\arm_core/cmsis/include/regfiles/nfc_reg_er8130.h:
+D:\WISE_SDK\wise_sdk_release\wise_core_v2\platform\er8131p9\arm_core/cmsis/include/regfiles/pcrmu_reg_er8130.h:
+D:\WISE_SDK\wise_sdk_release\wise_core_v2\platform\er8131p9\arm_core/cmsis/include/regfiles/pio_reg_er8130.h:
+D:\WISE_SDK\wise_sdk_release\wise_core_v2\platform\er8131p9\arm_core/cmsis/include/regfiles/pwm_reg_er8130.h:
+D:\WISE_SDK\wise_sdk_release\wise_core_v2\platform\er8131p9\arm_core/cmsis/include/regfiles/pwmslow_reg_er8130.h:
+D:\WISE_SDK\wise_sdk_release\wise_core_v2\platform\er8131p9\arm_core/cmsis/include/regfiles/rtc_reg_er8130.h:
+D:\WISE_SDK\wise_sdk_release\wise_core_v2\platform\er8131p9\arm_core/cmsis/include/regfiles/sha_reg_er8130.h:
+D:\WISE_SDK\wise_sdk_release\wise_core_v2\platform\er8131p9\arm_core/cmsis/include/regfiles/spi_reg_er8130.h:
+D:\WISE_SDK\wise_sdk_release\wise_core_v2\platform\er8131p9\arm_core/cmsis/include/regfiles/sys_reg_er8130.h:
+D:\WISE_SDK\wise_sdk_release\wise_core_v2\platform\er8131p9\arm_core/cmsis/include/regfiles/trng_reg_er8130.h:
+D:\WISE_SDK\wise_sdk_release\wise_core_v2\platform\er8131p9\arm_core/cmsis/include/regfiles/uart_reg_er8130.h:
+D:\WISE_SDK\wise_sdk_release\wise_core_v2\platform\er8131p9\arm_core/cmsis/include/regfiles/wdt_reg_er8130.h:
+D:\WISE_SDK\wise_sdk_release\wise_core_v2\platform\er8131p9\arm_core/cmsis/include/regfiles/wutmr_reg_er8130.h:
+D:\WISE_SDK\wise_sdk_release\wise_core_v2\platform\er8131p9\arm_core/cmsis/include/regfiles/xipast_reg_er8130.h:
+D:\WISE_SDK\wise_sdk_release\wise_core_v2\radio_lib\er8131p9/regfiles/ana_reg_er8130.h:
+D:\WISE_SDK\wise_sdk_release\wise_core_v2\radio_lib\er8131p9/regfiles/bbp_reg_er8130.h:
+D:\WISE_SDK\wise_sdk_release\wise_core_v2\radio_lib\er8131p9/regfiles/mac_reg_er8130.h:
+D:\WISE_SDK\wise_sdk_release\wise_core_v2\platform\hal_intf/types.h:

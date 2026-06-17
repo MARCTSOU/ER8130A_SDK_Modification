@@ -142,5 +142,67 @@ Files modified:
       (確保 PIN_2 只在真正 timeout 時才拉高，避免誤觸)
 
 ================================================================================
+Changes (2026-06-17)
+================================================================================
+
+Files modified:
+  - app/WISEDemoApp_T2_Meas/src/demo_wmbus/demo_wmbus.c
+
+[1] 新增量測模式選擇 (demo_wmbus.c)
+  新增 MEAS_TYPE define，可在 compile/runtime 切換量測情境:
+    #define MEAS_T2        0  // 完整 T2 流程 (TX + RX + sleep)
+    #define MEAS_TX_ONLY   1  // 只跑 TX，不開 RX
+    #define MEAS_RX_ONLY   2  // 只開 RX，不 TX
+    #define MEAS_SLP_ONLY  3  // 只跑 sleep
+    #define MEAS_IDLE      4  // 空跑 (my_delay_ms + NOP)
+    #define MEAS_TYPE      MEAS_T2  // 目前使用
+
+  main() 主迴圈依 MEAS_TYPE 選擇路徑:
+    MEAS_T2      → _meter_power_saving_proc_T2()
+    MEAS_TX_ONLY → TX only loop
+    MEAS_RX_ONLY → RX only loop
+    MEAS_SLP_ONLY→ wise_system_sleep()
+    default      → my_delay_ms() + NOP
+
+[2] 新增 register 操作輔助函式 (demo_wmbus.c)
+  my_reg_field_write_by_mask(regAddr, fieldMask, fieldVal)
+    - 用 __builtin_ctz(fieldMask) 自動計算 shift 量
+    - fieldVal 不需預先左移，由函式對齊到 mask 位置
+    - RMW: regdat = (regdat & ~mask) | ((val << shift) & mask)
+
+  my_reg_field_write_by_bits(regAddr, lsb, msb, fieldVal)
+    - 由 lsb/msb 建立 fieldMask = ((1<<(msb-lsb+1))-1) << lsb
+    - fieldVal 自動左移 lsb bits
+    - 修正原版 (fieldVal & fieldMask) 未左移的 bug
+
+[3] 新增 delay 輔助函式 (demo_wmbus.c)
+  my_delay_ms(ms)
+    - 使用 wise_wutmr_get_counter() polling 等待，取代 wise_tick_delay_ms()
+    - 適合在不允許 sleep 的場合做精準 ms delay
+
+  my_delay_1ms()
+    - volatile busy-wait loop (for i < 3333)，固定約 1ms
+    - 用於 RX 開窗前的 tight timing 插入點
+
+[4] 新增 my_config() 佔位函式 (demo_wmbus.c)
+  - 目前內容全為 #if 0 保留段
+  - 包含 DCDC bypass (0x40011A14) 及 PMU_CONFIG_2 (0x40011A10) 暫存器設定
+  - 在 main() 初始化階段呼叫，供後續啟用
+
+[5] Timing 參數調整 (demo_wmbus.c)
+  METER_REPORT_INTERVAL : 2000 ms → 3000 ms  (T2 mode)
+                          15000 ms → 5000 ms  (PD mode)
+  METER_RESP_TIMEOUT    :  100 ms →   17 ms  (緊縮 RX 等待窗)
+  COLLECTOR_ACK_TIME    :    2 ms →    1 ms
+
+[6] Radio 初始化調整 (demo_wmbus.c)
+  + wise_radio_wmbus_set_max_frame_len(WMBUS_RADIO_INTF, 30)  (限制最大 frame 長度)
+  ~ TX power: 127 → 27  (量測期間降功率)
+
+[7] _meter_power_saving_proc_T2() 調整 (demo_wmbus.c)
+  ~ RX 開窗前改用 my_delay_1ms() 取代 my_delay_ms(1)
+  ~ sleep 改回 wise_system_sleep() 取代 wise_tick_delay_ms()
+
+================================================================================
 End of Log
 ================================================================================

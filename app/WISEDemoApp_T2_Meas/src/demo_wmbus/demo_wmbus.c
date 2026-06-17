@@ -197,6 +197,8 @@ typedef enum {
 #define MEAS_T2			0
 #define MEAS_TX_ONLY	1
 #define MEAS_RX_ONLY	2
+#define MEAS_SLP_ONLY	3
+#define MEAS_IDLE		4
 #define MEAS_TYPE		MEAS_T2
 /**
  * @brief Radio event callback  for WMBus PHY demo.
@@ -342,10 +344,46 @@ void my_gpio_setup(void)
 	my_io_set(DEMO_GPIO_PIN_2, 0);
 }
 
+void my_reg_field_write_by_mask(uint32_t regAddr, uint32_t fieldMask, uint32_t fieldVal)
+{
+    uint32_t shift = __builtin_ctz(fieldMask);  // lowest set bit position in mask
+    uint32_t regdat = REG_R32(regAddr);
+    regdat = (regdat & ~fieldMask) | ((fieldVal << shift) & fieldMask);
+    REG_W32(regAddr, regdat);
+}
+
+void my_reg_field_write_by_bits(uint32_t regAddr, uint8_t lsb, uint8_t msb, uint32_t fieldVal)
+{
+    uint32_t fieldMask = ((1 << (msb - lsb + 1)) - 1) << lsb;
+    uint32_t regdat = REG_R32(regAddr);
+    regdat = (regdat & ~fieldMask) | ((fieldVal << lsb) & fieldMask);
+    REG_W32(regAddr, regdat);
+}
+
+void my_config(void)
+{
+#if 0	//DCDC Bypass
+	     uint32_t regdat = REG_R32(0x40011A14);
+	     printf("regdat=%08X\r\n", regdat);
+	     regdat = (regdat & ~0xFFFFFFFC) | 0x01;	//DCDC Bypass ==> digital will bypass DCDC when sleep state
+	     printf("regdat=%08X\r\n", regdat);
+	     REG_W32(0x40011A14, regdat);
+
+        my_reg_field_write_by_mask(0x40011A14, 0x00000003, 0x01);
+#endif
+
+#if 0	//PMU_CONFIG_2
+        printf("0x40011A14,regdat=%08X\r\n", REG_R32(0x40011A14));
+        printf("0x40011A10,regdat=%08X\r\n", REG_R32(0x40011A10));
+        my_reg_field_write_by_bits(0x40011A10, 12, 15, 0);
+        printf("0x40011A10,regdat=%08X\r\n", REG_R32(0x40011A10));
+#endif
+}
+
 void my_io_set(uint8_t pin_idx, GPIO_STATUS status)
 {
-//	if(DEMO_GPIO_PIN_2 == pin_idx)
-//		return;
+	if(DEMO_GPIO_PIN_2 == pin_idx)
+		return;
 
 	wise_gpio_write(pin_idx, status);
 }
@@ -365,6 +403,12 @@ void my_delay_ms(uint16_t ms)
     }
     #endif
 
+}
+
+void my_delay_1ms(void)
+{
+    volatile uint32_t i;
+    for (i = 0; i < 3333; i++);
 }
 /* ========================================================================== */
 /* Main                                                                       */
@@ -397,19 +441,21 @@ void main(void)
 #else
     wise_radio_set_tx_io_mode(WMBUS_RADIO_INTF, CORE_IO_NONBLOCKING);
 #endif
-
     my_gpio_setup(); //Marc
 
     wise_wmbus_crypto_init();
     wise_wmbus_crypto_set_key(cryptoKey);
-    
+
     if((wmbusMode == WMBUS_MODE_S2) || (wmbusMode == WMBUS_MODE_T2) || (wmbusMode == WMBUS_MODE_C2) || (wmbusMode == WMBUS_MODE_R2))
         biDirectionMode = 1;
 
+    //I = 3.3mA
     wise_radio_wmbus_set_mode(WMBUS_RADIO_INTF, wmbusRole, wmbusMode);
+    //I = 5.2mA
     wise_radio_wmbus_set_max_frame_len(WMBUS_RADIO_INTF, 30);
-    wise_radio_set_tx_pwr(WMBUS_RADIO_INTF, 127);
+   // wise_radio_set_tx_pwr(WMBUS_RADIO_INTF, 127);
 
+    wise_radio_set_tx_pwr(WMBUS_RADIO_INTF, 27);
     printf("Start WMbus %s-%s\n", WMBUS_MODE_STR[wmbusMode], WMBUS_ROLE_STR[wmbusRole]);
 
 #ifdef WMBUS_DEMO_PHY_METER
@@ -420,7 +466,11 @@ void main(void)
 
 #if MEAS_TYPE == MEAS_RX_ONLY
     wise_radio_mbus_rx_start(WMBUS_RADIO_INTF, RADIO_RX_CONTINUOUS);
+#elif MEAS_TYPE == MEAS_SLP_ONLY
+
 #endif
+
+    my_config();
 
     while (1) {
     	if(wmbusRole == WMBUS_ROLE_OTHER)
@@ -438,11 +488,15 @@ void main(void)
 			while (!reportFinished) __NOP();
 #elif MEAS_TYPE == MEAS_RX_ONLY
 
+#elif MEAS_TYPE == MEAS_SLP_ONLY
+			wise_system_sleep(0);
+			//my_delay_ms(5000);
 #else
-    		reportFinished = 0;
-			_wmbus_meter_report();
-			while (!reportFinished) __NOP();
+//    		reportFinished = 0;
+//			_wmbus_meter_report();
+//			while (!reportFinished) __NOP();
 			my_delay_ms(1000);
+			__NOP();
 #endif
     	}
 #ifdef WMBUS_DEMO_PHY_METER_PD
@@ -612,8 +666,8 @@ static void _meter_power_saving_proc_T2()
         uint32_t nextRptTick = tickNow + wise_wutmr_ms_to_clk(METER_REPORT_INTERVAL);
         uint32_t sleepTick = 0;
 
-        my_io_set(DEMO_GPIO_PIN_1, 0);
-		my_io_set(DEMO_GPIO_PIN_2, 0);
+//        my_io_set(DEMO_GPIO_PIN_1, 0);
+//		my_io_set(DEMO_GPIO_PIN_2, 0);
         //-------------------------------------------------------------------
         /* TX one packet (blocking mode, returns when TX complete) */
 #if ENABLE_METER_LOG
@@ -632,8 +686,9 @@ static void _meter_power_saving_proc_T2()
 #if ENABLE_METER_LOG
 		logTime = wise_get_tu();
 #endif
-		my_delay_ms(1);
-		frameSyncDetected = 0;
+		//my_delay_ms(0);
+		my_delay_1ms();
+		//frameSyncDetected = 0;
 		frameReceived = 0;
 		uint32_t rxStartTick = wise_wutmr_get_counter();
 		wise_radio_mbus_rx_start(WMBUS_RADIO_INTF, RADIO_RX_ONE_SHOT);
@@ -659,7 +714,9 @@ static void _meter_power_saving_proc_T2()
 					wise_radio_rx_stop(WMBUS_RADIO_INTF);
 	//#if ENABLE_METER_LOG
 					my_io_set(DEMO_GPIO_PIN_2, 1);
-					wise_log_time_info(logTime);
+					wise_log_time_info(logTime)
+
+					;
 					debug_print("wait response timeout\n");
 	//#endif
 					break;
@@ -694,10 +751,10 @@ static void _meter_power_saving_proc_T2()
 #if ENABLE_METER_LOG
         debug_print("sleepTick_ms=%d\n", wise_wutmr_clk_to_ms(sleepTick));
 #endif
-        //my_io_set(DEMO_GPIO_PIN_1, 0);    /* SLEEP =================*/
+        my_io_set(DEMO_GPIO_PIN_1, 0);    /* SLEEP =================*/
         wise_system_sleep(wise_wutmr_clk_to_ms(sleepTick));
         //my_delay_ms(wise_wutmr_clk_to_ms(sleepTick));
-        //my_io_set(DEMO_GPIO_PIN_1, 1);    /* Wakeup =================*/
+        my_io_set(DEMO_GPIO_PIN_1, 1);    /* Wakeup =================*/
     }
 }
 
